@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+env/
+
+# Streamlit
+.streamlit/
+
+# Model artifacts (add back explicitly if you want to version them)
+models/*.keras
+models/*.pkl
+models/*.h5
+
+# Uploaded user data — never commit
+uploads/images/*
+uploads/audio/*
+!uploads/images/.gitkeep
+!uploads/audio/.gitkeep
+
+# OS/editor
+.DS_Store
+.idea/
+.vscode/
