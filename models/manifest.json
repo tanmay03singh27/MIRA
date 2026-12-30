@@ -21,6 +21,8 @@
       ],
       "architecture": "StandardScaler and RBF support vector machine (C=10, balanced classes)",
       "input": "3 s windows at 16 kHz mono: 20 MFCC means, then 20 MFCC standard deviations",
+      "feature_set": "mfcc40",
+      "temperature": 1.0,
       "labels": ["neutral", "calm", "happy", "sad", "angry", "fearful", "disgust", "surprised"],
       "training_data": "RAVDESS speech, 1,152 of 1,440 clips",
       "metrics_file": "artifacts/metrics/voice_reported.json"
@@ -33,7 +35,7 @@
       "architecture": "StandardScaler and balanced logistic regression, 21 features",
       "input": "Three required scores and 18 optional values. Missing optional values use the training mean.",
       "labels": ["Healthy", "Mild_Stress", "Moderate_Stress", "Severe_Stress"],
-      "training_data": "3,200 rows, probably synthetic. The label was probably calculated from the three scores.",
+      "training_data": "3,200 rows. The columns and labels match the Kaggle dataset zara2099/multimodal-mental-health-assessment-dataset (4,000 rows, CC0). Probably synthetic, with a label calculated from the three scores.",
       "metrics_file": null
     },
     {

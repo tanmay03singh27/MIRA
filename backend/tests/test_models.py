@@ -8,9 +8,10 @@ import soundfile as sf
 
 from backend.app.ml import face, stress
 from backend.app.ml.labels import EMOTIONS, STRESS_LABELS, VOICE_LABELS
-from backend.app.ml.preprocess.audio import extract_features
+from backend.app.ml.preprocess.audio import mfcc40, rich
 from backend.app.ml.preprocess.face_image import to_model_input
-from backend.tests.conftest import HAPPY, SURPRISED
+from backend.app.ml.voice import apply_temperature
+from backend.tests.conftest import HAPPY, SURPRISED, noise
 
 SCORES = {"Depression_Score": 10, "Anxiety_Score": 8, "Stress_Score": 12}
 
@@ -85,7 +86,7 @@ def test_voice_features_equal_the_training_recipe(clip):
     audio, rate = librosa.load(clip, sr=16_000, duration=3)
     mfcc = librosa.feature.mfcc(y=audio, sr=rate, n_mfcc=20)
     samples, native = sf.read(clip, dtype="float32", always_2d=True)
-    ours = extract_features(samples.mean(axis=1)[: 3 * native], native)
+    ours = mfcc40(samples.mean(axis=1)[: 3 * native], native)
     np.testing.assert_allclose(ours, np.concatenate([mfcc.mean(axis=1), mfcc.std(axis=1)]), rtol=1e-4)
 
 
@@ -118,3 +119,16 @@ def test_stress_feature_table_matches_model(service):
     assert list(pipeline.feature_names_in_) == stress.NAMES
     for feature, mean in zip(stress.FEATURES, pipeline.named_steps["scaler"].mean_, strict=True):
         assert feature.low < mean < feature.high
+
+
+def test_temperature_keeps_the_order_and_one_changes_nothing():
+    p = np.array([[0.7, 0.2, 0.1]])
+    np.testing.assert_allclose(apply_temperature(p, 1.0), p)
+    softer = apply_temperature(p, 2.0)[0]
+    assert softer.sum() == pytest.approx(1) and 0.7 > softer[0] > softer[1] > softer[2]
+
+
+def test_rich_features_are_finite_and_fixed_length():
+    for seconds in (1, 3):
+        values = rich(noise(seconds), 16_000)
+        assert values.shape == (154,) and np.isfinite(values).all()

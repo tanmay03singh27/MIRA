@@ -1,6 +1,7 @@
 """Audio bytes -> 3 s windows -> the 40 MFCC features the SVM was trained on. Nothing touches disk."""
 
 import io
+from collections.abc import Callable
 from dataclasses import dataclass
 
 import librosa
@@ -60,11 +61,44 @@ def split_windows(samples: np.ndarray, rate: int, silence_rms: float) -> list[Wi
     return windows
 
 
-def extract_features(samples: np.ndarray, rate: int) -> np.ndarray:
+def _to_16k(samples: np.ndarray, rate: int) -> np.ndarray:
+    return librosa.resample(samples, orig_sr=rate, target_sr=SAMPLE_RATE) if rate != SAMPLE_RATE else samples
+
+
+def mfcc40(samples: np.ndarray, rate: int) -> np.ndarray:
     """20 MFCC means then 20 standard deviations.
 
     For the first window this equals librosa.load(sr=16000, duration=3) + mfcc, the training recipe.
     """
-    audio = librosa.resample(samples, orig_sr=rate, target_sr=SAMPLE_RATE) if rate != SAMPLE_RATE else samples
+    audio = _to_16k(samples, rate)
     mfcc = librosa.feature.mfcc(y=audio, sr=SAMPLE_RATE, n_mfcc=20)
     return np.concatenate([mfcc.mean(axis=1), mfcc.std(axis=1)])
+
+
+def rich(samples: np.ndarray, rate: int) -> np.ndarray:
+    """154 values for retrained models: MFCCs with their changes over time, pitch, energy and spectral shape."""
+    audio = _to_16k(samples, rate)
+    mfcc = librosa.feature.mfcc(y=audio, sr=SAMPLE_RATE, n_mfcc=20)
+    power = np.abs(librosa.stft(audio))
+    rows = np.vstack(
+        [
+            mfcc,
+            librosa.feature.delta(mfcc),
+            librosa.feature.delta(mfcc, order=2),
+            librosa.feature.rms(S=power),
+            librosa.feature.zero_crossing_rate(audio),
+            librosa.feature.spectral_centroid(S=power, sr=SAMPLE_RATE),
+            librosa.feature.spectral_bandwidth(S=power, sr=SAMPLE_RATE),
+            librosa.feature.spectral_rolloff(S=power, sr=SAMPLE_RATE),
+            librosa.feature.spectral_flatness(S=power),
+            librosa.feature.spectral_contrast(S=power, sr=SAMPLE_RATE),
+        ]
+    )
+    pitch = np.log2(librosa.yin(audio, fmin=65, fmax=500, sr=SAMPLE_RATE))
+    shape = np.concatenate([rows.mean(axis=1), rows.std(axis=1)])
+    contour = [pitch.mean(), pitch.std(), *np.percentile(pitch, [5, 25, 50, 75, 95]), np.abs(np.diff(pitch)).mean()]
+    return np.concatenate([shape, contour])
+
+
+# manifest.json names the set a voice model was trained on, so the two cannot drift apart.
+FEATURE_SETS: dict[str, Callable[[np.ndarray, int], np.ndarray]] = {"mfcc40": mfcc40, "rich": rich}

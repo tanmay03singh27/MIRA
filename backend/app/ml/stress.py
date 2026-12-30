@@ -43,7 +43,7 @@ FEATURES = (
     Feature("MFCC_Mean", "MFCC mean", -50, 50),
     Feature("MFCC_Variance", "MFCC variance", 1, 30),
     Feature("Pitch_Mean", "Mean pitch", 80, 300, "Hz"),
-    Feature("Speech_Rate", "Speech rate", 2, 6, "syll/s"),
+    Feature("Speech_Rate", "Speech rate", 2, 6, "words/s"),
     Feature("Heart_Rate_BPM", "Heart rate", 54, 119, "bpm"),
     Feature("HRV_Index", "Heart rate variability", 10, 100),
     Feature("Skin_Temperature", "Skin temperature", 32, 37, "°C"),

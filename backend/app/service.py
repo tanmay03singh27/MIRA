@@ -125,11 +125,11 @@ class Service:
 
     def voice(self, data: bytes, threshold: float | None = None) -> schemas.VoicePrediction:
         started = time.perf_counter()
-        parts = self.registry.get("voice")
+        parts, spec = self.registry.get("voice"), self.registry.entries["voice"].spec
         s = self.settings
         samples, rate = audio.decode_audio(data, s.min_audio_seconds, s.max_audio_seconds)
         windows = audio.split_windows(samples, rate, s.silence_rms)
-        result = _infer("voice", lambda: voice.predict_windows(parts, windows, rate))
+        result = _infer("voice", lambda: voice.predict_windows(parts, windows, rate, spec.get("feature_set", "mfcc40"), spec.get("temperature", 1.0)))
         warnings = []
         silent = sum(w.silent for w in windows)
         if silent:
