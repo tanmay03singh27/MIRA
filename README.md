@@ -24,7 +24,7 @@ cd MIRA
 py -3.13 start.py
 ```
 
-The first start installs everything and takes several minutes. After that, MIRA opens at <http://localhost:8000> in about 20 seconds. If the port is in use, add `--port 8080`.
+The first start installs everything and takes several minutes. After that, MIRA opens at <http://localhost:8000> in about 20 seconds. If the port is in use, add `--port 8080`. Keep the folder's path under 70 characters, because Windows limits how long file names can be.
 
 With Docker instead:
 

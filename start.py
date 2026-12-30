@@ -22,6 +22,8 @@ ROOT = Path(__file__).resolve().parent
 VENV = ROOT / ".venv"
 PYTHON = VENV / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
 FRONTEND = ROOT / "frontend"
+# TensorFlow's longest file adds 188 characters, and Windows stops at 260 unless long paths are enabled.
+MAX_ROOT = 70
 
 
 def run(step: str, *command: str | Path, cwd: Path = ROOT) -> None:
@@ -29,6 +31,18 @@ def run(step: str, *command: str | Path, cwd: Path = ROOT) -> None:
     code = subprocess.run([str(part) for part in command], cwd=cwd).returncode  # noqa: S603
     if code != 0:
         sys.exit(f"{step}: failed (exit code {code}). See the messages above.")
+
+
+def long_paths_enabled() -> bool:
+    if sys.platform != "win32":
+        return True
+    import winreg
+
+    try:
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SYSTEM\CurrentControlSet\Control\FileSystem") as key:
+            return winreg.QueryValueEx(key, "LongPathsEnabled")[0] == 1
+    except OSError:
+        return False
 
 
 def install_python_packages() -> None:
@@ -40,6 +54,10 @@ def install_python_packages() -> None:
     pins = b"".join((ROOT / name).read_bytes() for name in ("requirements.txt", "constraints.txt"))
     wanted, stamp = hashlib.sha256(pins).hexdigest(), VENV / "mira-installed.txt"
     if not stamp.exists() or stamp.read_text().strip() != wanted:
+        if len(str(ROOT)) > MAX_ROOT and not long_paths_enabled():
+            sys.exit(
+                f"This folder's path is too long for Windows ({len(str(ROOT))} characters, at most {MAX_ROOT}). Move MIRA to a shorter one, such as C:\\MIRA."
+            )
         pip = (PYTHON, "-m", "pip", "install", "-q", "--disable-pip-version-check")
         run("Installing Python packages (several minutes the first time)", *pip, "-r", "requirements.txt", "-c", "constraints.txt")
         stamp.write_text(wanted)
