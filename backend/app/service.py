@@ -49,8 +49,9 @@ class Service:
         import numpy as np
 
         self.registry.load_all()
-        silent_failures: list[tuple[str, Callable[[], Any]]] = [
+        steps: list[tuple[str, Callable[[], Any]]] = [
             ("face", lambda: face.classify(self.registry.get("face"), np.zeros((1, 96, 96, 1), np.float32))),
+            ("face", lambda: face.grad_cam(self.registry.get("face"), np.zeros((1, 96, 96, 1), np.float32), "happy")),
             ("face_detector", lambda: face_image.detect_faces(self.registry.get("face_detector")["detector"], np.zeros((240, 320, 3), np.uint8), 0.7)),
             (
                 "voice",
@@ -60,7 +61,7 @@ class Service:
             ),
             ("stress", lambda: stress.predict_stress(self.registry.get("stress"), {})),
         ]
-        for name, run in silent_failures:
+        for name, run in steps:
             if self.registry.entries[name].status == "ready":
                 try:
                     run()

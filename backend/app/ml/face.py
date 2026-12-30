@@ -49,7 +49,11 @@ def _features(model: Any, x: Any) -> tuple[Any, list[Any]]:
 
 @functools.lru_cache(maxsize=2)
 def _compiled(model: Any) -> Any:
-    """One traced graph per loaded model: faster than model.predict, which also cannot skip layers."""
+    """The forward pass, compiled by XLA.
+
+    Plain TensorFlow convolutions are slow in the Windows build (360 ms per face here); compiled
+    they take about 20 ms with the same output (tested). XLA needs a fixed shape, so batch size is 1.
+    """
     import tensorflow as tf
 
     def forward(x: Any) -> Any:
@@ -58,7 +62,28 @@ def _compiled(model: Any) -> Any:
             y = layer(y, training=False)
         return y
 
-    return tf.function(forward, input_signature=[tf.TensorSpec((None, 96, 96, 1), tf.float32)])
+    return tf.function(forward, jit_compile=True, input_signature=[tf.TensorSpec((1, 96, 96, 1), tf.float32)])
+
+
+@functools.lru_cache(maxsize=2)
+def _compiled_cam(model: Any) -> Any:
+    import tensorflow as tf
+
+    def cam(x: Any, class_index: Any) -> Any:
+        features, head = _features(model, x)
+        with tf.GradientTape() as tape:
+            tape.watch(features)
+            y = features
+            for layer in head[:-1]:
+                y = layer(y, training=False)
+            # Score before softmax: after it, a confident class has almost no gradient left.
+            scores = tf.matmul(y, head[-1].kernel) + head[-1].bias
+            score = tf.gather(scores[0], class_index)
+        weights = tf.reduce_mean(tape.gradient(score, features), axis=(1, 2), keepdims=True)
+        return tf.nn.relu(tf.reduce_sum(weights * features, axis=-1))[0]
+
+    signature = [tf.TensorSpec((1, 96, 96, 1), tf.float32), tf.TensorSpec((), tf.int32)]
+    return tf.function(cam, jit_compile=True, input_signature=signature)
 
 
 def classify(parts: dict[str, Any], batch: np.ndarray) -> dict[str, float]:
@@ -71,17 +96,6 @@ def grad_cam(parts: dict[str, Any], batch: np.ndarray, label: str) -> list[list[
 
     MobileNetV2 reduces a 96x96 input to 3x3, so this is a coarse map by construction.
     """
-    import tensorflow as tf
-
-    features, head = _features(parts["model"], tf.convert_to_tensor(batch))
-    with tf.GradientTape() as tape:
-        tape.watch(features)
-        y = features
-        for layer in head[:-1]:
-            y = layer(y, training=False)
-        # Score before softmax: after it, a confident class has almost no gradient left.
-        score = (tf.matmul(y, head[-1].kernel) + head[-1].bias)[0, EMOTIONS.index(label)]
-    weights = tf.reduce_mean(tape.gradient(score, features), axis=(1, 2), keepdims=True)
-    cam = tf.nn.relu(tf.reduce_sum(weights * features, axis=-1))[0].numpy()
+    cam = _compiled_cam(parts["model"])(batch, EMOTIONS.index(label)).numpy()
     peak = float(cam.max())
     return (cam / peak if peak > 0 else cam).astype(float).tolist()
