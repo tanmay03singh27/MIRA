@@ -20,7 +20,7 @@ export function About() {
         <Card>
           <CardTitle>Known limits</CardTitle>
           <ul className="list-disc space-y-2 pl-5 text-muted">
-            <li>The models' accuracy has not been verified on honest held-out data.</li>
+            <li>The models are often wrong. The voice model does much worse on voices it has not heard, and the face model's accuracy has not been verified.</li>
             <li>The voice model learned from 24 actors performing emotions in North American English.</li>
             <li>The stress model's training data looks computer-generated.</li>
             <li>Fairness across age, gender, skin tone and accent has not been measured.</li>
