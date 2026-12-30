@@ -1,26 +1,28 @@
 # Python
 __pycache__/
 *.pyc
-*.pyo
 .venv/
 venv/
-env/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
 
-# Streamlit
+# Frontend
+node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+
+# Training data and working files. Small finished models in models/ ARE committed.
+data/
+training/runs/
+
+# v1 leftovers: never commit uploaded media
 .streamlit/
+uploads/
 
-# Model artifacts (add back explicitly if you want to version them)
-models/*.keras
-models/*.pkl
-models/*.h5
-
-# Uploaded user data — never commit
-uploads/images/*
-uploads/audio/*
-!uploads/images/.gitkeep
-!uploads/audio/.gitkeep
-
-# OS/editor
+# Secrets and editor files
+.env
 .DS_Store
 .idea/
 .vscode/

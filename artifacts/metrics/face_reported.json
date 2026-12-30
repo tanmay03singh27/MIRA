@@ -1,0 +1,10 @@
+{
+  "model": "face",
+  "version": "face-1.0.0",
+  "status": "reported_not_reproduced",
+  "dataset": "Not recorded",
+  "split": "Validation split, details not recorded",
+  "source": "Comment in utils/constants.py of MIRA v1",
+  "metrics": {"accuracy": 0.4997},
+  "notes": ["Reported earlier, not reproduced. No training code or data was kept, so this number cannot be checked.", "The saved model applies random image distortion even when predicting, so the reported number was probably measured with that distortion active."]
+}
