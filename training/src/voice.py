@@ -63,7 +63,7 @@ def candidate(name: str, seed: int) -> tuple[Pipeline, dict]:
             "model__gamma": ["scale", 0.003, 0.01],
         }
     if name == "boosting":
-        return Pipeline([("scaler", StandardScaler()), ("model", HistGradientBoostingClassifier(class_weight="balanced", random_state=seed, max_iter=200))]), {
+        return Pipeline([("scaler", StandardScaler()), ("model", HistGradientBoostingClassifier(class_weight="balanced", random_state=seed, max_iter=100))]), {
             "model__learning_rate": [0.05, 0.1],
             "model__max_leaf_nodes": [7, 15],
         }
@@ -75,6 +75,11 @@ def v1_recipe() -> Pipeline:
     return Pipeline([("scaler", StandardScaler()), ("model", SVC(C=10, class_weight="balanced", random_state=42))])
 
 
+def _jobs(pipeline: Pipeline, jobs: int) -> int:
+    """Boosting already uses every core for one fit; several at once would only compete."""
+    return 1 if isinstance(pipeline.named_steps.get("model"), HistGradientBoostingClassifier) else jobs
+
+
 def nested_scores(pipeline: Pipeline, grid: dict | None, x: np.ndarray, y: np.ndarray, actors: np.ndarray, folds: int, jobs: int = -1) -> np.ndarray:
     """Macro-F1 per outer fold. Tuning sees only the outer training actors, and splits those by actor too."""
     scores = []
@@ -82,7 +87,7 @@ def nested_scores(pipeline: Pipeline, grid: dict | None, x: np.ndarray, y: np.nd
         assert not set(actors[train]) & set(actors[test])
         model = pipeline
         if grid:
-            model = GridSearchCV(pipeline, grid, scoring="f1_macro", cv=GroupKFold(4), n_jobs=jobs)
+            model = GridSearchCV(pipeline, grid, scoring="f1_macro", cv=GroupKFold(4), n_jobs=_jobs(pipeline, jobs))
             model.fit(x[train], y[train], groups=actors[train])
         else:
             model.fit(x[train], y[train])
@@ -92,7 +97,7 @@ def nested_scores(pipeline: Pipeline, grid: dict | None, x: np.ndarray, y: np.nd
 
 def tune_and_fit(pipeline: Pipeline, grid: dict, x: np.ndarray, y: np.ndarray, actors: np.ndarray, jobs: int = -1) -> tuple[Pipeline, dict]:
     """Final fit on the training actors, with probabilities switched on for the app."""
-    search = GridSearchCV(pipeline, grid, scoring="f1_macro", cv=GroupKFold(4), n_jobs=jobs).fit(x, y, groups=actors)
+    search = GridSearchCV(pipeline, grid, scoring="f1_macro", cv=GroupKFold(4), n_jobs=_jobs(pipeline, jobs)).fit(x, y, groups=actors)
     best = search.best_estimator_
     if isinstance(best.named_steps["model"], SVC):
         best.set_params(model__probability=True)

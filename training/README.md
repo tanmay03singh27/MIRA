@@ -54,4 +54,6 @@ After `fusion_eval`, copy the two thresholds it prints into `backend/app/config.
 - **No random layers inside a saved model.** Augmentation runs in the data pipeline.
 - **Calibration on validation data.** One temperature per model, which changes confidence but never the top label.
 
+`voice_leak_check.py` shows which actors the shipped voice model has already heard. It needs only the unzipped RAVDESS audio.
+
 Settings are in `configs/`, shared code in `src/`. `tests/` checks the code on made-up inputs, and no number from there is reported anywhere.

@@ -3,11 +3,11 @@
   "version": "voice-1.0.0",
   "status": "reported_not_reproduced",
   "dataset": "RAVDESS speech",
-  "split": "288 of 1,440 clips, almost certainly split by clip and not by actor",
+  "split": "288 of 1,440 clips, split by clip and not by actor",
   "source": "Comment in utils/constants.py of MIRA v1",
   "metrics": {"accuracy": 0.7049},
   "notes": [
     "Reported earlier, not reproduced.",
-    "Probably too high. Each RAVDESS actor has 60 clips, so a 288-clip test set cannot be made of whole actors. The same voices were almost certainly in both training and test data, and the model could partly recognise the speaker instead of the emotion."
+    "Too high. The training clips stored inside the model come from all 24 actors, so every test voice was already known to it. With the same recipe split by actor, macro-F1 is about 0.39. Details are in docs/MODEL_CARDS.md."
   ]
 }
