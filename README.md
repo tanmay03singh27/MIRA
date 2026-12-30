@@ -21,10 +21,10 @@ You need [Python 3.13](https://www.python.org/downloads/) (3.12 also works), [No
 ```powershell
 git clone https://github.com/tanmay03singh27/MIRA.git
 cd MIRA
-powershell -ExecutionPolicy Bypass -File start.ps1
+py -3.13 start.py
 ```
 
-The first start installs everything and takes several minutes. After that, MIRA opens at <http://localhost:8000> in about 20 seconds. If the port is in use, add `-Port 8080`.
+The first start installs everything and takes several minutes. After that, MIRA opens at <http://localhost:8000> in about 20 seconds. If the port is in use, add `--port 8080`.
 
 With Docker instead:
 

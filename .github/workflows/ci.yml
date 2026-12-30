@@ -26,7 +26,7 @@ jobs:
           cache-dependency-path: constraints.txt
       - run: pip install -r requirements-dev.txt -c constraints.txt
       - run: ruff check .
-      - run: ruff format --check backend training scripts
+      - run: ruff format --check backend training scripts start.py
       - run: mypy
       - run: python -m pytest
 
