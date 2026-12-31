@@ -1,0 +1,54 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+
+:root {
+  color-scheme: dark;
+  --bg: #0b0d10; --surface: #12151a; --raised: #181c22; --border: #262b33; --control: #6b7480;
+  --text: #e8eaed; --muted: #9aa3af; --accent: #5ec8b0; --on-accent: #0b0d10;
+  --warn: #e3b341; --danger: #f08a83;
+  /* One fixed colour per emotion. Checked for colour-blind separation; always shown with a label. */
+  --e-angry: #eb6263; --e-disgust: #00a888; --e-fear: #9887ef; --e-happy: #d28e05;
+  --e-neutral: #e24d8b; --e-sad: #338ced; --e-surprise: #e76624;
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f7f8f9; --surface: #ffffff; --raised: #f0f2f4; --border: #e1e5e9; --control: #7d8692;
+  --text: #14171a; --muted: #5b6470; --accent: #0f766e; --on-accent: #ffffff;
+  --warn: #8a5a00; --danger: #b3261e;
+  --e-angry: #ec4647; --e-disgust: #00b894; --e-fear: #6a4ce2; --e-happy: #f2a600;
+  --e-neutral: #ee7fac; --e-sad: #257de0; --e-surprise: #f47230;
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent; --color-current: currentColor;
+  --color-bg: var(--bg); --color-surface: var(--surface); --color-raised: var(--raised);
+  --color-border: var(--border); --color-control: var(--control); --color-text: var(--text);
+  --color-muted: var(--muted); --color-accent: var(--accent); --color-on-accent: var(--on-accent);
+  --color-warn: var(--warn); --color-danger: var(--danger);
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --text-*: initial;
+  --text-xs: 12px; --text-xs--line-height: 16px;
+  --text-sm: 14px; --text-sm--line-height: 20px;
+  --text-base: 16px; --text-base--line-height: 24px;
+  --text-lg: 20px; --text-lg--line-height: 28px;
+  --text-xl: 28px; --text-xl--line-height: 36px;
+  --text-2xl: 40px; --text-2xl--line-height: 44px;
+  --radius-*: initial;
+  --radius-sm: 8px; --radius-lg: 12px; --radius-full: 9999px;
+}
+
+@layer base {
+  * { border-color: var(--border); }
+  body { background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 14px; line-height: 20px; -webkit-font-smoothing: antialiased; }
+  button, [role="button"], select { cursor: pointer; }
+  :disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  h1:focus { outline: none; }
+  input[type="range"] { accent-color: var(--accent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

@@ -1,0 +1,11 @@
+# Colab already has TensorFlow (with GPU), torch and transformers. These must match the app,
+# because .keras and .pkl files are tied to the library version that wrote them.
+keras==3.16.0
+scikit-learn==1.6.1
+librosa==1.0.1
+soundfile==0.14.0
+joblib==1.6.0
+opencv-python-headless==5.1.0.95
+fastapi==0.170.6
+pydantic-settings==2.16.4
+pyyaml

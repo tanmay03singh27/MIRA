@@ -1,0 +1,3 @@
+seed: 42
+kaggle_dataset: zara2099/multimodal-mental-health-assessment-dataset
+formula_threshold: 0.95  # at or above this accuracy, the label is treated as a formula of the scores

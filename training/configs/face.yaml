@@ -1,0 +1,14 @@
+seed: 42
+labels: ferplus          # ferplus (cleaner, 10 votes per picture) or fer (the original labels)
+image_size: 96
+batch_size: 64
+dropout: 0.3
+label_smoothing: 0.05
+weight_decay: 0.0001
+loss: cross_entropy      # or focal
+patience: 4
+candidates: [mobilenet_v2, efficientnet_b0]
+stages:                  # unfreeze = share of the backbone, counted from its output
+  - {unfreeze: 0.0, learning_rate: 0.001, epochs: 6}
+  - {unfreeze: 0.3, learning_rate: 0.0001, epochs: 12}
+  - {unfreeze: 1.0, learning_rate: 0.00001, epochs: 12}
